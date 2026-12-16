@@ -86,7 +86,7 @@ Functional requirements use stable IDs. P0 is required for the assessment; P1 is
 
 | ID / priority | Functional requirement | Acceptance criteria |
 | --- | --- | --- |
-| FR-001 / P0 | Register, log in and log out using an account identifier and password. | Valid credentials create an authenticated session; invalid credentials fail without exposing password data; logout invalidates the session. |
+| FR-001 / P0 | Register, log in and log out using email and password. | Valid credentials create an authenticated session; invalid credentials fail without exposing password data; logout invalidates the session. |
 | FR-002 / P0 | Keep business data isolated by authenticated owner. | Unauthenticated access fails; a second account cannot read or modify another owner’s records, even with a known identifier. |
 | FR-003 / P0 | Create, edit, list and search customers by name or phone; show contact and notes. | Valid records persist; duplicate normalized phone within an account is rejected; search returns matching customers. |
 | FR-004 / P0 | Create and edit enquiries with customer, pickup/drop, schedule, goods, distance, return distance and notes. | Required values and non-negative distances are checked; invalid customer or date rejected; saved trip reappears after reload. |
@@ -99,7 +99,7 @@ Functional requirements use stable IDs. P0 is required for the assessment; P1 is
 
 | ID / priority | Functional requirement | Acceptance criteria |
 | --- | --- | --- |
-| FR-009 / P0 | Maintain editable vehicle and price settings: mileage, diesel cost, wear/km, time rate, fixed allocation, margin and buffer. | Mileage > 0; costs >= 0; margin from 0 to <100%; buffer >= 0. Invalid settings are rejected. |
+| FR-009 / P0 | Maintain editable vehicle and price settings: mileage, diesel cost, wear/km, time rate, fixed allocation, margin and buffer. | Mileage > 0; costs >= 0; margin from 0 to <100%; buffer 0–100%. Invalid settings are rejected. |
 | FR-010 / P0 | Calculate a cost breakdown, estimated break-even, target selling price and opening quote. | Same valid inputs produce same results; extra distance, all else equal, increases or preserves cost; zero mileage is rejected. |
 | FR-011 / P0 | Save quotation inputs, settings snapshot and results with an enquiry; allow manual agreed price. | Historical quote stays unchanged after settings edit; agreed price below estimated break-even triggers a warning, not a block. |
 | FR-012 / P1 | Compare historical agreed prices for the same normalized directional route and comparable load category. | Display count, min, median, max and last agreed price from completed trips; no history shows fallback; small samples are labelled. |
@@ -135,7 +135,7 @@ Illustrative test: D = 60 km; mileage = 12 km/L; diesel = INR 96/L; wear = INR 3
 | FR-020 / P0 | Display business summary with selected calendar month, revenue, collections, expenses, recorded operating surplus, cash surplus and completed trip count. | Totals match source records using the metric definitions below; empty account shows zero, not an error. |
 | FR-021 / P0 | Display outstanding completed-trip dues, upcoming confirmed trips and recent activity; provide quick actions. | Upcoming list is ordered by schedule; outstanding dues are clearly labelled as current (all dates), separate from monthly figures. |
 | FR-022 / P0 | Maintain one vehicle profile, model, registration (optional), mileage and pricing settings. | Only owner can edit profile; valid values persist and feed future quotations. |
-| FR-023 / P0 | Show monthly financial trends, expense categories and top customers/routes by completed-trip revenue. | Selected-month reports reconcile to summary figures; route aggregation preserves pickup-to-drop direction; no-data states are handled. |
+| FR-023 / P0 | Show daily financial trends within the selected month, expense categories and top customers/routes by completed-trip revenue. | Selected-month reports reconcile to summary figures; route aggregation preserves pickup-to-drop direction; no-data states are handled. |
 | FR-024 / P1 | Record service dates and document expiry dates; show upcoming reminders within 30 days and overdue items. | Correct date-based status displayed; no external notification or legal compliance guarantee implied. |
 
 ## 6.1 Reporting definitions
@@ -192,4 +192,4 @@ Use Code0 VS Code extension for 3–5 genuine development activities. Record the
 
 ## 8.3 Open decisions
 
-Validate workflow with a real driver; confirm vehicle cost inputs, preferred language, cancellation/refund needs and registration identifier. SDD will specify schemas, atomic payment strategy, API contracts and folder structure; UI/UX will define screens. Changes must update requirement IDs and corresponding tests.
+Validate workflow with a real driver; confirm vehicle cost inputs, preferred language, cancellation/refund needs. SDD specifies schemas, atomic payment strategy, API contracts and folder structure; UI/UX defines screens. Changes must update requirement IDs and corresponding tests.

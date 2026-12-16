@@ -145,7 +145,7 @@ DESKTOP (schematic)                               MOBILE (schematic)
 - Invalid credentials: generic “Email or password is incorrect.” Duplicate email: inline “An account already exists.” Rate limit: explain waiting before retry; no automated repeated submissions.
 - Loading: disable only the submitting action, show “Signing in…” or “Creating account…”. On failure preserve email/name; never persist password. Session expiry redirects to sign-in and explains re-entry; do not send a mutation automatically after re-authentication.
 
-API: POST /auth/register, POST /auth/login, GET /auth/me, POST /auth/logout (all under /api). Authentication, origin and CSRF handling follow SDD §10. Email is proposed, not yet user-validated; password reset is not in P0.
+API: POST /auth/register, POST /auth/login, GET /auth/me, POST /auth/logout (all under /api). Authentication, origin and CSRF handling follow SDD §10. Email is approved for P0; password reset is not in P0.
 
 ## 05  Dashboard
 
@@ -545,4 +545,4 @@ P1 must not delay a stable P0. Render optional controls only after implementatio
 
 At 360px and desktop, register → login → vehicle → customer → enquiry → calculate/save quote → confirm → start → complete → record partial payment → expense → inspect dashboard/dues/reports. Verify keyboard, empty/loading/error and conflict states; compare totals with seeded records. Independently verify quotation and payment values. Record actual pass/fail in TEST-PLAN.md and genuine Code0 activities in CODE0-LOG.md.
 
-Open decisions: validate driver language, email login, input caps and cancellation needs; confirm visual preferences. P2 excluded: multiple vehicles, marketplace, GPS/maps APIs, payment processing, offline/PWA, multilingual UI and exports. This is a planned UI specification; no driver usability study, implementation or test result is claimed.
+Open decisions: validate driver language, input caps and cancellation needs; confirm visual preferences. P2 excluded: multiple vehicles, marketplace, GPS/maps APIs, payment processing, offline/PWA, multilingual UI and exports. This is a planned UI specification; no driver usability study, implementation or test result is claimed.

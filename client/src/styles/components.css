@@ -1,0 +1,21 @@
+.brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 750; letter-spacing: -.04em; }
+.brand svg { color: var(--primary); --logo: white; }
+@media (min-width: 768px) {
+  .intro .brand svg { color: white; --logo: var(--primary); }
+}
+.field { margin-top: 24px; }
+label { display: block; font-weight: 600; margin-bottom: 8px; }
+.control { position: relative; }
+input { width: 100%; border: 1px solid var(--border); padding: 12px; color: var(--text); }
+input[aria-invalid=true] { border-color: var(--error); }
+#password { padding-right: 80px; }
+.toggle { position: absolute; right: 4px; top: 3px; }
+.primary { width: 100%; margin-top: 32px; padding: 12px; background: var(--primary); color: white; }
+.primary:hover { background: var(--primary-hover); }
+.switch { margin-top: 16px; text-align: center; color: var(--muted); }
+.panel { margin: 16px 0; padding: 12px 16px; border-radius: 8px; }
+.panel button { display: block; background: white; margin-top: 8px; }
+.error { color: var(--error); }
+.panel.error { background: #fee2e2; }
+.success { color: var(--success); background: #dcfce7; }
+.card { margin-top: 32px; padding: 24px; background: white; border: 1px solid var(--border); border-radius: 12px; }

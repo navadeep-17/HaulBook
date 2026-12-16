@@ -1,0 +1,14 @@
+import React from "react";
+import { useAuth } from "../context/AuthContext";
+import { EmptyState } from "../components/States";
+
+export default function Home() {
+  const { user } = useAuth();
+  return <>
+    <h1>Welcome, {user.name}</h1>
+    <p>Signed in as {user.email}</p>
+    <EmptyState title="Your account is ready">
+      Trip management and financial summaries are still in development.
+    </EmptyState>
+  </>;
+}

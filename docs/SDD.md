@@ -82,7 +82,7 @@ All document `_id` and reference fields are BSON ObjectIds; serialize them as st
 | `email` | String, normalized lowercase, valid format, unique |
 | `passwordHash`, `passwordSalt` | Hex strings from Node crypto scrypt; never returned to client |
 
-Email is the proposed registration identifier (SRS §8.3 open decision); customer phone is separate. Do not store plaintext passwords. Account role is implicit: owner-driver only.
+Email is the approved registration identifier; customer phone is separate. Do not store plaintext passwords. Account role is implicit: owner-driver only.
 
 ## 2.3 Collection: sessions
 
@@ -219,7 +219,7 @@ List filters: `page` default 1, `limit` default 20, maximum 100. Sort by documen
 | GET `/trips` | status, customerId, from, to, search, page, limit → paged trips |
 | POST `/trips` | customerId, pickup/drop, schedule, load, goods, distances, notes → 201 enquiry; calculate/save quote separately |
 | GET `/trips/:id` | → trip detail, quote, payments, balance, linked expense summary |
-| PATCH `/trips/:id` | version and allowed enquiry fields (or permitted notes) → updated trip |
+| PATCH `/trips/:id` | version and allowed enquiry fields including `quotedPaise` (or permitted notes) → updated trip |
 | PATCH `/trips/:id/status` | version, status, agreedPaise on confirmation → updated trip; invalid transition 409 |
 | DELETE `/trips/:id` | `If-Match` version as quoted integer → 204 only for unfinanced enquiry |
 
@@ -316,7 +316,7 @@ State changes use compare-and-set: find/update filter includes `_id`, `userId`, 
 
 ## 8.2 Atomic append of payment (FR-014–017)
 
-Payment entries are embedded specifically to protect concurrent financial writes without a multi-document transaction. Validate UUID, payment amount, mode and receipt time; only confirmed, in-progress and completed trips qualify. A payment date cannot be in the future. Atomic update performs all of the following in one operation:
+Payment entries are embedded specifically to protect concurrent financial writes without a multi-document transaction. Scope request keys to owner and trip. Validate UUID, payment amount, mode and receipt time; only confirmed, in-progress and completed trips qualify. A payment date cannot be in the future. Atomic update performs all of the following in one operation:
 
 ```text
 filter: _id, userId, status in allowed states,
@@ -456,4 +456,4 @@ Use `node:test` and `node:assert/strict` for pure services; integration tests st
 | 4. Interface | Responsive screens, end-to-end core workflow and error states work |
 | 5. Submission | P0 tests pass; README, screenshots/demo, setup, limitations and genuine Code0 log ready |
 
-Use Code0 for 3–5 actual activities: schema/index review, pricing edge cases, payment atomicity review, validation/security debugging and test coverage. Log prompt/task, accepted or rejected changes, independent check and observed result; do not invent activities. P1 begins only after P0 is stable. Remaining decisions: validate driver workflow, confirm email identifier and input caps, and record actual Node/MongoDB versions and test environment. No implementation, deployment or performance result is claimed by this design.
+Use Code0 for 3–5 actual activities: schema/index review, pricing edge cases, payment atomicity review, validation/security debugging and test coverage. Log prompt/task, accepted or rejected changes, independent check and observed result; do not invent activities. P1 begins only after P0 is stable. Remaining decisions: validate driver workflow, validate input caps, and record actual Node/MongoDB versions and test environment. No implementation, deployment or performance result is claimed by this design.

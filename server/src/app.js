@@ -1,3 +1,4 @@
+import { operations } from "./routes/operations.js";
 import { authRoutes } from "./routes/auth.js";
 import express from "express";
 import { randomUUID } from "node:crypto";
@@ -67,6 +68,7 @@ export function createApp(db, settings) {
   });
 
   app.use("/api/auth", authRoutes(db, settings));
+  app.use("/api",operations(db,settings));
   app.use(notFound);
   app.use(errorHandler);
 

@@ -19,3 +19,14 @@ input[aria-invalid=true] { border-color: var(--error); }
 .panel.error { background: #fee2e2; }
 .success { color: var(--success); background: #dcfce7; }
 .card { margin-top: 32px; padding: 24px; background: white; border: 1px solid var(--border); border-radius: 12px; }
+
+.operation { margin: 16px 0; padding: 20px; max-width: 640px; border: 1px solid var(--border); border-radius: 12px; background: white; }
+.operation:has(>button:only-child) { display: inline-block; padding: 0; margin: 8px 8px 8px 0; border: none; }
+.operation .primary { margin-top: 16px; }
+.operation label, .shell main > label { display: block; margin: 12px 0; }
+select { width: 100%; min-height: 48px; padding: 8px; color: var(--text); background: white; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+fieldset { min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; background: #e0ebff; padding: 4px 12px; border-radius: 1em; text-transform: capitalize; }
+@media(max-width:767px){ nav { display: grid; grid-template-columns: repeat(3,1fr); text-align:center; } nav a { justify-content:center; padding:0; } .shell main { padding-bottom:136px; } }

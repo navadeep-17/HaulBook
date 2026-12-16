@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { fixture } from "../fixtures/application.js";
+import { owner } from "../fixtures/owner.js";
+test("customer validation, pagination, duplicates and owner isolation",async t=>{
+ const {request}=await fixture(t),a=await owner(request),b=await owner(request);
+ const record={name:"Beta",phone:"9000000001"};
+ const first=await a("customers","POST",record);
+ assert.equal(first.status,201);
+ assert.equal((await a("customers","POST",{...record,phone:"+91 9000000001"})).status,409);
+ assert.equal((await b("customers","POST",record)).status,201);
+ assert.equal((await a("customers","POST",{...record,phone:"bad"})).error.fields.phone.length>0,true);
+ await a("customers","POST",{name:"Alpha",phone:"9000000002"});
+ assert.equal((await a("customers?limit=1&page=2")).data[0].name,"Beta");
+ assert.equal((await a("customers?search=Alpha")).meta.total,1);
+ const path="customers/"+first.data._id;
+ assert.equal((await b(path)).status,404);
+ assert.equal((await b(path,"PATCH",{name:"Other"})).status,404);
+ assert.equal((await a(path,"PATCH",{notes:"Call ahead"})).data.notes,"Call ahead");
+});

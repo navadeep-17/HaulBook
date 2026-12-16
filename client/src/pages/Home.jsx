@@ -8,7 +8,7 @@ export default function Home() {
     <h1>Welcome, {user.name}</h1>
     <p>Signed in as {user.email}</p>
     <EmptyState title="Your account is ready">
-      Trip management and financial summaries are still in development.
+      <a href="#/trips/new">Create an enquiry</a> or <a href="#/vehicle">set up vehicle pricing</a>.
     </EmptyState>
   </>;
 }

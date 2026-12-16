@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fixture} from "../fixtures/application.js";
+import {owner} from "../fixtures/owner.js";
+import {enquiry} from "../fixtures/trip.js";
+test("owner-scoped enquiries, combined filters, guarded edits, deletion and manual lifecycle",async t=>{
+ const {request}=await fixture(t),a=await owner(request),b=await owner(request);
+ const {path,body}=await enquiry(a);
+ assert.equal((await b(path)).status,404);
+ assert.equal((await b("trips","POST",body)).status,404);
+ assert.equal((await b(path,"PATCH",{version:0,notes:"x"})).status,404);
+ assert.equal((await a("trips?status=enquiry&search=north&customerId="+body.customerId)).meta.total,1);
+ const extra=(await a("trips","POST",body)).data;
+ assert.equal((await a("trips/"+extra._id,"DELETE",undefined,{"If-Match":'"0"'})).status,204);
+ const status=(s,v,more)=>a(path+"/status","PATCH",{status:s,version:v,...more});
+ assert.equal((await status("completed",0)).status,409);
+ assert.equal((await status("confirmed",0)).status,400);
+ assert.equal((await status("confirmed",0,{agreedPaise:50000})).status,200);
+ assert.equal((await a(path,"DELETE",undefined,{"If-Match":'"1"'})).status,409);
+ assert.equal((await a(path,"PATCH",{version:1,quotedPaise:100})).status,409);
+ assert.equal((await status("in_progress",0)).status,409);
+ assert.equal((await status("in_progress",1)).status,200);
+ assert.ok((await status("completed",2)).data.completedAt);
+ assert.equal((await a("customers/"+body.customerId)).data.revenuePaise,50000);
+ assert.equal((await status("cancelled",3)).status,409);
+});

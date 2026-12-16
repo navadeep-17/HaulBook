@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fixture} from "../fixtures/application.js";
+import {owner} from "../fixtures/owner.js";
+import {enquiry} from "../fixtures/trip.js";
+test("server snapshots, changed settings, stale requests, invalidation and below-cost confirmation",async t=>{
+ const {request}=await fixture(t),a=await owner(request),{path}=await enquiry(a);
+ const vehicle={model:"Example",pricing:{mileageKmpl:12,dieselPaisePerL:9600,wearPaisePerKm:300,timePaisePerHour:10000,fixedPaise:0,marginBps:2000,bufferBps:1000}};
+ await a("vehicle","PUT",vehicle);
+ const body={loadedKm:30,additionalKm:30,hours:3,extraPaise:10000,version:0,settingsVersion:0};
+ const save=b=>a(path+"/quote","PUT",b);
+ assert.equal((await save({...body,costPaise:1})).status,400);
+ const snap=(await save(body)).data.quoteSnapshot;
+ assert.equal(snap.breakdown.openingPaise,150000);
+ assert.equal((await save(body)).status,409);
+ await a("vehicle","PUT",{...vehicle,version:0,pricing:{...vehicle.pricing,marginBps:3000}});
+ assert.deepEqual((await a(path)).data.quoteSnapshot,snap);
+ assert.equal((await save({...body,version:1})).status,409);
+ assert.equal((await a(path,"PATCH",{version:1,loadedKm:40})).data.quoteSnapshot,null);
+ assert.equal((await save({...body,version:2,settingsVersion:1})).status,400);
+ assert.equal((await save({...body,version:2,settingsVersion:1,loadedKm:40})).status,200);
+ assert.equal((await a(path+"/status","PATCH",{version:3,status:"confirmed",agreedPaise:100})).warnings[0].code,"BELOW_COST");
+ assert.equal((await save({...body,version:4})).status,409);
+});

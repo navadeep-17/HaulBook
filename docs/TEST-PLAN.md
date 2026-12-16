@@ -26,3 +26,18 @@ The Chrome check used a temporary local script outside the repository. Repeat ma
 ## Remaining traceability
 
 TC-001 covers authentication and independent account sessions here. Cross-owner access to business records remains pending with the relevant modules. TC-008 is partial. TC-002 through TC-007, the 1,000-trip performance measurement and full workflow acceptance await later milestones. TC-009 is conditional on P1. No Code0 review is recorded by these tests.
+
+## Batch 2 · Core transport operations
+
+The customer milestone passed its integration test before vehicle work. The vehicle and pricing milestone passed four tests before trip integration. Manual-price trip operations passed two tests before snapshot integration. The final suite includes 15 Batch 1 tests and eight Batch 2 tests.
+
+| Verification | Result |
+| --- | --- |
+| Customer API | Normalized duplicates, owner-specific uniqueness, search, deterministic pagination, validation, editing and cross-owner access passed. |
+| Vehicle and pricing | One profile per owner, stale settings rejection, numeric limits and rounding passed. Reference example yielded 60 km and ₹480 fuel, ₹180 wear, ₹300 time, ₹100 extras, ₹1,060 break-even, ₹1,325 target and ₹1,500 opening. |
+| Trip operations | Transition matrix, manual confirmation, stale writes, paid cancellation guard, terminal states, deletion and foreign references passed. |
+| Snapshot storage | Preservation after settings edits, stale versions, rejection of submitted totals, distance invalidation, locked confirmed quotes and below-cost warning passed. |
+| Browser | Headless Chrome registered and logged in through Vite, saved vehicle settings, created a customer inline, saved an enquiry, calculated and saved a quote, confirmed, started and completed the trip. Refresh showed Completed. Checked page width at 360px and 1280px. Used a temporary script and guarded local test database. |
+| Regression | npm --prefix server test passed 23/23. npm --prefix client run build and git diff --check passed. |
+
+Run each integration file with NODE_ENV=test from server, or use the complete npm test script. Payment-dependent customer metrics await Batch 3.

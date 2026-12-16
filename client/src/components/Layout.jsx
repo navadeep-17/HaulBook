@@ -20,7 +20,10 @@ export default function Layout({ children }) {
   return <div className="shell">
     <header><Brand/>
       <nav aria-label="Main">
-        <a href="#/dashboard" aria-current="page">Home</a>
+        <a href="#/dashboard" >Home</a>
+        <a href="#/trips">Trips</a>
+        <a href="#/customers">Customers</a>
+        <a href="#/vehicle">Vehicle</a><a href="#/pricing">Price</a>
         <button disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Sign out"}</button>
       </nav>
     </header>

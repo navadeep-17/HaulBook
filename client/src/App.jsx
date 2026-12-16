@@ -1,3 +1,6 @@
+import {Trips,TripDetails,TripForm} from "./pages/Trips";
+import Pricing,{Vehicle} from "./pages/Pricing";
+import Customers,{CustomerDetails} from "./pages/Customers";
 import React, { useEffect, useState } from "react";
 import Account from "./pages/Account";
 import Home from "./pages/Home";
@@ -16,7 +19,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const account = route === "/login" || route === "/register";
-  const redirect = user && account ? "/dashboard" : !user && route === "/dashboard" ? "/login" : null;
+  const redirect = user && account ? "/dashboard" : !user && !account ? "/login" : null;
   useEffect(() => {
     if (state === "ready" && redirect) location.replace("#" + redirect);
   }, [state, redirect]);
@@ -25,6 +28,13 @@ export default function App() {
   </main>;
   if (state === "loading" || redirect) return <Loading/>;
   if (account) return <Account key={route} register={route === "/register"}/>;
+  if(route==="/trips/new")return <Layout><TripForm/></Layout>;
+  if(route.split("?")[0]==="/trips")return <Layout><Trips key={route} initial={route.split("?")[1]}/></Layout>;
+  if(route.startsWith("/trips/"))return <Layout><TripDetails key={route} id={route.split("/")[2]} mode={route.split("/")[3]}/></Layout>;
+  if(route==="/vehicle")return <Layout><Vehicle/></Layout>;
+  if(route==="/pricing")return <Layout><Pricing/></Layout>;
+  if(route==="/customers")return <Layout><Customers/></Layout>;
+  if(route.startsWith("/customers/"))return <Layout><CustomerDetails key={route} id={route.split("/")[2]}/></Layout>;
   if (route === "/dashboard" && user) return <Layout><Home/></Layout>;
   return <main className="center"><h1>Page not found</h1><a href="#/dashboard">Home</a></main>;
 }

@@ -48,6 +48,7 @@ export default function Account({ register = false }) {
     </aside>
     <section className="access">
       <form onSubmit={submit}>
+        <a href="#/">← About HaulBook</a>
         <h1>{action}</h1>
         <p>{register ? "Create your HaulBook driver account." : "Welcome back to HaulBook."}</p>
         {notice && <div className="panel success" role="status">{notice}</div>}

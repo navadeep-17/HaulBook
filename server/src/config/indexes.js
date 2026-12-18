@@ -32,6 +32,9 @@ export async function initializeIndexes(db) {
 
   await db.collection("trips").createIndexes([
     {
+      key: { userId: 1, routeKey: 1, loadCategory: 1, status: 1, completedAt: -1, _id: 1 },
+    },
+    {
       key: { userId: 1, scheduledAt: -1 },
     },
     {

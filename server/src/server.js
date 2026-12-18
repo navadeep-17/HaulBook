@@ -14,9 +14,9 @@ async function startServer() {
 
     const app = createApp(db, env);
 
-    server = app.listen(env.port, "127.0.0.1", () => {
+    server = app.listen(env.port, env.host, () => {
       console.log(
-        `HaulBook API running at http://127.0.0.1:${env.port}`
+        `HaulBook API listening on ${env.host}:${env.port}`
       );
     });
 

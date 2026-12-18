@@ -23,10 +23,11 @@ export function customerService(db,owner) {
       const customer=found(await records.one({_id:id(key)}));
       const [summary]=await db.collection("trips").aggregate([
         {$match:{userId:owner,customerId:customer._id}},
-        {$group:{_id:null,tripCount:{$sum:1},
+        {$group:{_id:null,tripCount:{$sum:1}, collectionsPaise:{$sum:"$paidPaise"},
+          duesPaise:{$sum:{$cond:[{$eq:["$status","completed"]},{$subtract:["$agreedPaise","$paidPaise"]},0]}},
           revenuePaise:{$sum:{$cond:[{$eq:["$status","completed"]},"$agreedPaise",0]}}}}
       ]).toArray();
-      return {...customer,tripCount:summary?.tripCount??0,revenuePaise:summary?.revenuePaise??0};
+      return {...customer,collectionsPaise:summary?.collectionsPaise??0,duesPaise:summary?.duesPaise??0,tripCount:summary?.tripCount??0,revenuePaise:summary?.revenuePaise??0};
     },
     list(q){
       allowFields(q,["page","limit","search"]);

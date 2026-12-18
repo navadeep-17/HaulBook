@@ -15,15 +15,18 @@ export function AuthProvider({ children }) {
     setUser(session?.user ?? null);
     setState("ready");
   }
-  async function restore() {
+  async function restore(background = false) {
     const current = ++revision.current;
-    setState("loading");
+    if (background !== true) setState("loading");
     try {
       const session = await api("/auth/me", undefined, { publicRoute: true });
       if (current === revision.current) accept(session);
     } catch (error) {
       if (current !== revision.current) return;
-      if (error.status !== 401) return setState("error");
+      if (error.status !== 401) {
+        if (background !== true) setState("error");
+        return;
+      }
       if (user || error.code === "SESSION_EXPIRED") setNotice("Your session expired. Sign in again.");
       accept(null);
     }
@@ -41,7 +44,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user || state !== "ready") return;
     const refresh = () => {
-      if (document.visibilityState === "visible") restore();
+      if (document.visibilityState === "visible") restore(true);
     };
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
@@ -58,6 +61,6 @@ export function AuthProvider({ children }) {
     location.hash = "/login";
   }
   return <Auth.Provider value={{ user, state, login, logout, restore, notice, setNotice }}>
-    {children}
+    <React.Fragment key={user?.id ?? "public"}>{children}</React.Fragment>
   </Auth.Provider>;
 }

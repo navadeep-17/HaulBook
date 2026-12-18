@@ -16,10 +16,10 @@ export function Brand() {
 export function Journey() {
   return <svg className="journey" viewBox="0 0 560 290" aria-hidden="true">
     <circle cx="394" cy="102" r="78" fill="#ffce7a"/>
-    <path d="M0 126 107 55 236 139 308 97 424 147 560 79V290H0" fill="#5888ed"/>
-    <path d="M0 91 173 162 275 123 381 173 560 108V290H0" fill="#386ada"/>
-    <path d="M0 190Q160 155 270 194T560 175V290H0" fill="#163e9f"/>
-    <path d="M0 230H560M48 255h86m60 0h86m60 0h86m60 0h86" stroke="#739bf3" strokeWidth="5"/>
+    <path d="M0 126 107 55 236 139 308 97 424 147 560 79V290H0" fill="#6bb9ae"/>
+    <path d="M0 91 173 162 275 123 381 173 560 108V290H0" fill="#328a80"/>
+    <path d="M0 190Q160 155 270 194T560 175V290H0" fill="#174d49"/>
+    <path d="M0 230H560M48 255h86m60 0h86m60 0h86m60 0h86" stroke="#8ecfc2" strokeWidth="5"/>
     <g fill="#edf4ff">
       <rect x="104" y="96" width="216" height="102" rx="7"/>
       <path d="M328 124H386L426 170V205H328Z" fill="#ffb74d"/>

@@ -1,13 +1,9 @@
 import {scoped,id,found,conflict} from "../repositories/operations.js";
-import {string,number,listing} from "../utils/operations.js";
+import {string,number,listing,date} from "../utils/operations.js";
 import {limits,allowFields,invalid} from "../utils/validate.js";
+import {routeKey} from "../utils/route.js";
 const transitions={enquiry:["confirmed","cancelled"],confirmed:["in_progress","cancelled"],in_progress:["completed"],completed:[],cancelled:[]};
 export function canTransition(from,to,paid){return transitions[from]?.includes(to)&&(to!=="cancelled"||paid===0)}
-function date(value,key){
- if(typeof value!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d{1,3})?)?(Z|[+-]\d\d:\d\d)$/.test(value)||!Number.isFinite(Date.parse(value))||
- new Date(value.slice(0,10)+"T00:00Z").toISOString().slice(0,10)!==value.slice(0,10))invalid({[key]:"Enter a valid date and time with an offset."});
- return new Date(value);
-}
 function endpoint(raw,key){
  allowFields(raw,["area","address","mapLink"]);
  const area=string(raw.area,key,limits.area,1),address=string(raw.address??"",key,limits.address),mapLink=string(raw.mapLink??"",key,limits.mapLink);
@@ -25,7 +21,7 @@ export function tripService(db,owner){
    data.customerId=id(b.customerId);found(await customers.one({_id:data.customerId}));
   }
   data.pickup=endpoint(b.pickup,"pickup");data.drop=endpoint(b.drop,"drop");
-  data.routeKey=JSON.stringify([data.pickup,data.drop].map(v=>v.area.toLowerCase().replace(/\s+/g," ")));
+  data.routeKey=routeKey(data.pickup.area,data.drop.area);
   data.scheduledAt=raw.scheduledAt!==undefined||!old.scheduledAt?date(raw.scheduledAt,"scheduledAt"):old.scheduledAt;
   data.goods=string(b.goods,"goods",limits.goods,1);data.notes=string(b.notes??"","notes",limits.notes);
   if(!["furniture","retail","construction","household","other"].includes(b.loadCategory))invalid({loadCategory:"Choose a load category."});

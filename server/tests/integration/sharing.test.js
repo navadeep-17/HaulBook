@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fixture} from "../fixtures/application.js";
+import {owner} from "../fixtures/owner.js";
+import {enquiry} from "../fixtures/trip.js";
+test("sharing reads only persisted owner records and preserves the quote and lifecycle",async t=>{
+ const {request}=await fixture(t),call=await owner(request),other=await owner(request),{path}=await enquiry(call);
+ assert.equal((await request(path+"/sharing")).status,401);
+ assert.equal((await other(path+"/sharing")).status,404);
+ assert.equal((await call(path+"/sharing")).error.code,"QUOTE_REQUIRED");
+ await call("vehicle","PUT",{model:"Demo",pricing:{mileageKmpl:12,dieselPaisePerL:9600,wearPaisePerKm:300,timePaisePerHour:10000,fixedPaise:0,marginBps:2000,bufferBps:1000}});
+ await call(path+"/quote","PUT",{loadedKm:30,additionalKm:30,hours:3,extraPaise:10000,version:0,settingsVersion:0});
+ const before=(await call(path)).data;
+ const s=await call(path+"/sharing");assert.equal(s.status,200);assert.equal(s.data.amountPaise,150000);
+ assert.deepEqual((await call(path)).data,before);
+ assert.equal((await call(path+"/sharing?amountPaise=1")).status,400);
+ await call(path,"PATCH",{version:1,quotedPaise:160000});
+ assert.equal((await call(path+"/sharing")).data.amountPaise,160000);
+ await call(path+"/status","PATCH",{version:2,status:"confirmed",agreedPaise:240000});
+ assert.equal((await call(path+"/sharing")).data.amountPaise,240000);
+ assert.deepEqual((await call(path)).data.quoteSnapshot,before.quoteSnapshot);
+});

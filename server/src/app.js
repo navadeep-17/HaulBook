@@ -1,5 +1,6 @@
 import { operations } from "./routes/operations.js";
 import { authRoutes } from "./routes/auth.js";
+import {fileURLToPath} from "node:url";
 import express from "express";
 import { randomUUID } from "node:crypto";
 
@@ -14,6 +15,8 @@ export function createApp(db, settings) {
   const app = express();
 
   app.disable("x-powered-by");
+  // Never trust arbitrary forwarded headers; only explicitly configured proxy networks.
+  if(settings.trustProxy?.length)app.set("trust proxy",settings.trustProxy);
 
   // Request tracing and basic security headers
   app.use((req, res, next) => {
@@ -25,6 +28,11 @@ export function createApp(db, settings) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");
+
+    if (settings.isProduction) {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000");
+      res.setHeader("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    }
 
     res.on("finish", () => {
       if (settings.nodeEnv === "test") return;
@@ -69,6 +77,10 @@ export function createApp(db, settings) {
 
   app.use("/api/auth", authRoutes(db, settings));
   app.use("/api",operations(db,settings));
+  app.use("/api", notFound);
+  if (settings.isProduction) {
+    app.use(express.static(fileURLToPath(new URL("../../client/dist/", import.meta.url))));
+  }
   app.use(notFound);
   app.use(errorHandler);
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { initializeIndexes } from "../../src/config/indexes.js";
 import { fixture } from "../fixtures/application.js";
 
-test("all 13 indexes are idempotent with correct keys, uniqueness and TTL", async t => {
+test("all 14 indexes are idempotent with correct keys, uniqueness and TTL", async t => {
   const { db } = await fixture(t);
   await initializeIndexes(db);
   const expected = {
@@ -11,7 +11,7 @@ test("all 13 indexes are idempotent with correct keys, uniqueness and TTL", asyn
     sessions: ["tokenHash_1", "expiresAt_1"],
     vehicles: ["userId_1"],
     customers: ["userId_1_phoneNormalized_1", "userId_1_name_1"],
-    trips: ["userId_1_scheduledAt_-1", "userId_1_status_1_scheduledAt_1",
+    trips: ["userId_1_routeKey_1_loadCategory_1_status_1_completedAt_-1__id_1", "userId_1_scheduledAt_-1", "userId_1_status_1_scheduledAt_1",
       "userId_1_customerId_1_scheduledAt_-1", "userId_1_status_1_completedAt_1", "userId_1_payments.paidAt_1"],
     expenses: ["userId_1_expenseAt_1", "userId_1_tripId_1"],
   };

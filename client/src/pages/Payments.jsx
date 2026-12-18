@@ -19,20 +19,22 @@ export function PaymentLedger({trip,reload,notify}) {
  const [savedKey,setSavedKey]=useState(()=>{try{return sessionStorage.getItem(storageKey)}catch{return null}});
  const recorded=savedKey && trip.payments.find(p=>p.requestKey===savedKey);
  function remember(key){
-   try { if(key)sessionStorage.setItem(storageKey,key);else sessionStorage.removeItem(storageKey); } catch { /* Private storage may be unavailable. */ }
-   setSavedKey(key);
+   try { if(key)sessionStorage.setItem(storageKey,key);else sessionStorage.removeItem(storageKey);setSavedKey(key);return true; } catch { return false; }
  }
  const pending=useRef(null),[frozen,freeze]=useState(false);
  async function submit(f){
+   const fresh=!pending.current;
    if(!pending.current){
      const payload={amountPaise:hundred(f.amount),mode:f.mode,paidAt:f.receipt+":00+05:30",reference:f.reference,note:f.note};
      pending.current={key:savedKey||crypto.randomUUID(),payload};
    }
-   remember(pending.current.key);freeze(true);
+   if(fresh&&!savedKey&&!remember(pending.current.key)){pending.current=null;throw new Error("Browser storage is unavailable. Payment was not submitted because it cannot be safely recovered.")}
+   freeze(true);
    try{
      await api("/trips/"+trip._id+"/payments",pending.current.payload,{headers:{"Idempotency-Key":pending.current.key}});
    }catch(error){
      if(error.status && error.status<500){pending.current=null;freeze(false);if(!savedKey)remember(null)}
+    else freeze(false);
      if(error.code==="IDEMPOTENCY_CONFLICT")reload();
      if(error.code==="OVERPAYMENT"){reload();window.alert(error.message)}
      throw error;
@@ -43,7 +45,7 @@ export function PaymentLedger({trip,reload,notify}) {
  <p className="badge">{trip.paymentStatus?.replaceAll("_"," ")??"Price not set"}</p><div className="quote-summary"><div><small>Collected</small><strong>{money(trip.paidPaise)}</strong></div><div><small>Still to collect</small><strong>{trip.balancePaise===null?"—":money(trip.balancePaise)}</strong></div></div>
  {recorded&&<div role="status">Previous receipt confirmed for {money(recorded.amountPaise)}. <button onClick={()=>remember(null)}>Acknowledge receipt</button></div>}
  {savedKey&&!recorded&&!frozen&&<p role="status">Review the history. To recover an interrupted receipt, enter its original details and submit again.</p>}
- {!recorded&&eligible.includes(trip.status)&&trip.balancePaise>0&&<Form label={frozen?"Retry same receipt":"Record payment"} submit={submit}><fieldset disabled={frozen}>
+ {!recorded&&eligible.includes(trip.status)&&trip.balancePaise>0&&<Form label={frozen?"Retry same receipt":pending.current?"Retry same receipt":"Record payment"} submit={submit}><fieldset disabled={frozen}><legend className="sr-only">Payment receipt details</legend>
  <Input label="Payment amount (₹)" name="amount" type="number" min=".01" step=".01" max={trip.balancePaise/100}/>
  <label>Payment method<select name="mode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label>
  <Input label="Received at (IST)" name="receipt" type="datetime-local" value={istInput(Date.now())}/>

@@ -118,11 +118,24 @@ try{
    await click("Preview sharing message");await check("document.querySelector('.sharing-preview textarea')?.value.includes('Agreed fare: ₹2,400.00')","agreed fare sharing");
    await capture("sharing-agreed","Share quotation",390);
  }
- const pay=async amount=>{await fill({amount});await click("Record payment")};await run("const nativeFetch=window.fetch;window.fetch=async(...args)=>{const res=await nativeFetch(...args);if(args[0].endsWith('/payments')&&args[1]?.method==='POST'&&res.ok){window.fetch=nativeFetch;throw TypeError('Interrupted')}return res}");
- await pay(500);await check("!!document.querySelector('fieldset[disabled]')","uncertain receipt");
- await send("Page.reload");await click("Acknowledge receipt");await click("Start trip");
+ const pay=async amount=>{await fill({amount});await click("Record payment")};
+ await run("window.storageSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw Error('Unavailable')}");
+ await pay(500);await check("document.body.textContent.includes('Payment was not submitted')","storage denial blocks payment");
+ assert.equal((await db.collection('trips').findOne({_id:selectedTrip._id})).payments.length,0);
+ await run("Storage.prototype.setItem=window.storageSet;window.nativeFetch=window.fetch;window.fetch=async(...args)=>args[0].endsWith('/payments')&&args[1]?.method==='POST'?new Response('{}',{status:503,headers:{'Content-Type':'application/json'}}):window.nativeFetch(...args)");
+ await pay(500);await check("Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Retry same receipt')&&!document.querySelector('fieldset[disabled]')","5xx retry available");
+ await run("window.fetch=async(...args)=>{const res=await window.nativeFetch(...args);if(args[0].endsWith('/payments')&&args[1]?.method==='POST'&&res.ok){window.fetch=window.nativeFetch;throw TypeError('Interrupted')}return res}");
+ await check("document.querySelector('fieldset legend')?.textContent==='Payment receipt details'","payment fieldset legend");
+ await click("Retry same receipt");await check("!document.querySelector('fieldset[disabled]')&&Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Retry same receipt')","same-key retry remains available");
+ await click("Retry same receipt");await check("document.body.textContent.includes('Payment recorded.')","same-key retry succeeds");
+ await click("Start trip");
  async function expense(amount,cat){await click("Add expense");await fill({expenseAmount:amount,category:cat});await click("Save expense")}
- await expense(600,"fuel");await expense(150,"toll");await expense(100,"loading");await click("Complete trip");await pay(1000);
+ await expense(600,"fuel");await expense(150,"toll");await expense(100,"loading");await click("Complete trip");
+ await run("window.reloadFetch=window.fetch;window.fetch=async(...args)=>{const res=await window.reloadFetch(...args);if(args[0].endsWith('/payments')&&args[1]?.method==='POST'&&res.ok){window.fetch=window.reloadFetch;throw TypeError('Interrupted')}return res}");
+ await pay(1000);await check("document.querySelector('button.primary')?.textContent==='Retry same receipt'","refresh recovery pending");
+ await run("window.paymentReloadMarker=true");await send("Page.reload");await check("window.paymentReloadMarker===undefined&&document.readyState==='complete'","payment reload finished");
+ await click("Acknowledge receipt");
+ const recovered=await db.collection('trips').findOne({_id:selectedTrip._id});assert.equal(recovered.payments.length,2);assert.equal(recovered.paidPaise,150000);
  await check("document.querySelector('[aria-label=\"Trip performance\"]')?.textContent.includes('₹1,550.00')","recorded expense surplus");
  await capture("assistant-performance-desktop","Trip performance",1280);
  await capture("assistant-performance-mobile","Trip performance",390);

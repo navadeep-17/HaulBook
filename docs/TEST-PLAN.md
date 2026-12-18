@@ -1,5 +1,13 @@
 # HaulBook verification record
 
+## Final Code0 review · 18 December 2026
+
+All 60 MongoDB-backed server tests passed (10.28 seconds, zero failures/skips), including the new non-integral target rounding case and 101 tied completed records at the route-history sample boundary. The pricing test file independently passed 4/4. Frontend production build passed with 40 modules; browser syntax and whitespace checks passed.
+
+`NODE_ENV=test node server/scripts/browser-qa.mjs` passed the full synthetic Chrome workflow at 320/360/390/430/768/1024/1280/1440 widths. Added checks verify storage write denial prevents payment creation, 503 leaves same-key retry available, a lost successful response can be retried in the same tab, refresh finds the stored receipt, and the ledger has exactly two receipts totalling 150,000 paise at that recovery stage. The native payment fieldset legend assertion passed. An initial assertion incorrectly selected Start trip as the first primary button; the selector was corrected before the successful run. Physical-device and screen-reader checks remain pending.
+
+Code0's reported checks and independent results are distinguished in [the activity log](AI-DEVELOPMENT-LOG.md). Historical hosted run [50291322347](https://github.com/navadeep-17/HaulBook/actions/runs/50291322347) succeeded on 128e071; the final commit's hosted result is verified in the handoff. No new production deployment or infrastructure was created.
+
 ## Batch 1 · M01–M03 · 16 December 2026
 
 Local environment used Node.js 26.15.0, npm 11.21.3, MongoDB 8.0.40, driver 7.10.0, Express 5.3.0, React and React DOM 19.3.1, Vite 8.4.4. The tested Node version satisfies Vite's declared ^20.19.0 or >=22.12.0 and the driver's >=20.19.0. Other Node versions and a clean installation have not been exercised.

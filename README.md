@@ -216,7 +216,7 @@ This is a local synthetic workload measurement, not a hosted capacity guarantee.
 
 ## AI-assisted development experience
 
-Codex assisted with repository implementation, testing and documentation. Code0 is a separate required assessment tool. No Code0 activity is claimed in this repository yet. Genuine Code0 records must be added to [docs/AI-DEVELOPMENT-LOG.md](docs/AI-DEVELOPMENT-LOG.md) before submission.
+Four genuine Code0 VS Code extension activities reviewed pricing, payment consistency, route history and accessibility. Accepted changes add rounding and tied-history regressions, improve payment recovery and name the receipt fieldset. Codex independently reviewed and verified the changes. The [detailed activity log](docs/AI-DEVELOPMENT-LOG.md) separates Code0-reported results from independent checks and identifies unavailable prompt transcripts/session dates.
 
 ## Known limitations and future improvements
 
@@ -241,6 +241,6 @@ Thota Navadeep
 
 ## Batch 9 release preparation
 
-The public landing page, saved quotation sharing, isolated GitHub CI workflow and hosted-runtime configuration are implemented. All 58 server tests, the client build, browser workflow at eight widths and local production smoke passed. Hosted CI and live TLS/deployment remain unverified. See the [release report](docs/BATCH-9-REPORT.md), [deployment instructions](docs/DEPLOYMENT.md) and [new screenshot gallery](docs/screenshots/batch-9/README.md).
+The public landing page, saved quotation sharing, isolated GitHub CI workflow and hosted-runtime configuration are implemented. Batch 9 passed 58 tests and local production smoke; final Code0 review passes 60 server tests, the build and the browser workflow at eight widths. [Hosted CI run 50291322347](https://github.com/navadeep-17/HaulBook/actions/runs/50291322347) succeeded on commit 128e071. Live TLS/deployment remains unverified. See the [release report](docs/BATCH-9-REPORT.md), [deployment instructions](docs/DEPLOYMENT.md) and [new screenshot gallery](docs/screenshots/batch-9/README.md).
 
 ![Public landing page](docs/screenshots/batch-9/landing-1280.png)

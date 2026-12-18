@@ -41,6 +41,17 @@ test("history bounds latest sample and deterministic recent ties",async t=>{
   assert.deepEqual(h.recent.map(r=>r.agreedPaise),[204,203,202,201,200]);
 });
 
+test("history uses _id as the deterministic tie-breaker at the sample boundary",async t=>{
+  const {request,db}=await fixture(t),call=await owner(request),{path}=await enquiry(call);
+  const base=await db.collection("trips").findOne({_id:new ObjectId(path.split("/")[1])});
+  const completedAt=new Date("2026-12-01T00:00:00Z");
+  await db.collection("trips").insertMany(Array.from({length:101},(_,i)=>({...base,
+    _id:new ObjectId((i+1).toString(16).padStart(24,"0")),status:"completed",agreedPaise:100+i,completedAt})));
+  const h=(await call(historyPath)).data;
+  assert.equal(h.count,100);assert.equal(h.truncated,true);assert.equal(h.minPaise,100);assert.equal(h.maxPaise,199);assert.equal(h.medianPaise,150);
+  assert.deepEqual(h.recent.map(r=>r.agreedPaise),[100,101,102,103,104]);
+});
+
 test("comparison and offer are read-only; scenario save recomputes atomically and preserves confirmed snapshot",async t=>{
   const {request}=await fixture(t),call=await owner(request),other=await owner(request),{path}=await enquiry(call);
   await call("vehicle","PUT",{model:"Demo",pricing});
